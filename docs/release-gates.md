@@ -43,7 +43,10 @@ python3 scripts/verify_generated_sources.py
 python3 scripts/release_candidate.py verify --candidate build/release-candidate
 ```
 
-The freeze command refuses modified tracked files. For a host smoke test, keep using the frozen probe and select a Supported Host:
+The freeze command refuses modified tracked files. To preserve an existing candidate,
+pass `-PcandidateDir=preview/phase-1` to each Gradle invocation and replace
+`build/release-candidate` with `build/preview/phase-1` in the paths below and above.
+For a host smoke test, keep using the frozen probe and select a Supported Host:
 
 ```sh
 ./gradlew packagedSmoke -PsmokeHost=idea -PsmokeVersion=2026.1.4 \
