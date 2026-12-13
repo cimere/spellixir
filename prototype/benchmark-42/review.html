@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spellixir · Prova #42</title>
+<style>
+body{max-width:760px;margin:6vh auto;padding:0 20px;font:17px/1.5 system-ui;color:#222038;background:#faf9ff}
+article{background:white;border:1px solid #dcd9ea;padding:20px;border-radius:14px}
+h1{line-height:1.15}button,select{margin:4px;padding:9px 13px;background:white;color:#513290;border:1px solid #9580c6;border-radius:8px;font:inherit;cursor:pointer}
+[aria-selected=true],#next{background:#513290;color:white}dt{font-weight:bold}dd{margin:0 0 8px}output{color:#513290;font-weight:bold}
+</style>
+<small>PROTOTIPO USA E GETTA · #42</small>
+<h1>Quando possiamo accettare una misura?</h1>
+<p>Riproduci il controllo sul PSI dopo una modifica. Il documento e l’albero sintattico devono riferirsi alla stessa revisione. I valori iniziali provengono dal probe. Le azioni simulano il controllo senza avviare IDEA.</p>
+<label>Partecipante <select id="who"><option>Spellixir</option><option>Plain Text</option><option>Elixir 24.0.1</option></select></label>
+<article><dl id="state"></dl><output id="result"></output></article>
+<h3>Prova liberamente</h3><div id="actions"></div>
+<h3>Percorsi guidati</h3><nav id="tabs"></nav><p id="hint"></p><button id="next"></button>
+<script>
+const data=[[51,56,'Nessuno'],[62,68,'Nessuno'],[51,56,'8 WHITE_SPACE · 38 &lt;zero-width-call&gt;']]
+const labels=['Modifica','Commit PSI','Leggi il primo nodo','Verifica','Ricomincia']
+function initial(i){let [old,edited,markers]=data[i];return {doc:old,psi:old,edited,markers,read:false,status:'In attesa'}}
+function step(s,a,i){
+ if(a===4)return initial(i)
+ if(a===0)return {...s,doc:s.doc===s.edited?s.doc+1:Math.max(s.doc+1,s.edited),read:false,status:'Modificato'}
+ if(a===1)return {...s,psi:s.doc,read:false,status:'Commit eseguito'}
+ if(a===2)return {...s,read:true,status:'Nodo letto'}
+ return {...s,status:s.doc!==s.psi?'Scartata · PSI precedente':s.doc===data[i][0]?'Scartata · manca la modifica':!s.read?'Scartata · manca la lettura':'Controllo PSI superato'}
+}
+</script>
+<script>
+const $=id=>document.getElementById(id)
+const paths=[['Completa','Esegui tutti i passaggi.',[0,1,2,3]],['Commit omesso','È il controllo negativo eseguito nei tre processi.',[0,3]],['Nuova modifica','Una seconda modifica rende obsoleta la prima lettura.',[0,1,2,0,3]]]
+let s,path,n
+function show(){
+ $('state').innerHTML='<dt>Revisione del documento</dt><dd>'+s.doc+'</dd><dt>Revisione PSI</dt><dd>'+s.psi+'</dd><dt>Primo nodo letto</dt><dd>'+(s.read?'Sì':'No')+'</dd><dt>Marcatori osservati nel test lessicale separato</dt><dd>'+s.markers+'</dd>'
+ $('result').textContent=s.status
+ $('next').textContent=n<path[2].length?labels[path[2][n]]:'Ripeti'
+}
+function start(i){
+ path=paths[i];n=0;s=initial($('who').selectedIndex)
+ Array.from($('tabs').children).forEach((b,j)=>b.setAttribute('aria-selected',i===j))
+ $('hint').textContent=path[1];show()
+}
+function act(a){s=step(s,a,$('who').selectedIndex);show()}
+function button(id,title,f){let b=document.createElement('button');b.textContent=title;b.onclick=f;$(id).append(b)}
+labels.forEach((v,i)=>button('actions',v,()=>{n=path[2].length;act(i)}))
+paths.forEach((v,i)=>button('tabs',v[0],()=>start(i)))
+$('who').onchange=()=>start(paths.indexOf(path))
+$('next').onclick=()=>n===path[2].length?start(paths.indexOf(path)):act(path[2][n++])
+start(0)
+</script></html>
