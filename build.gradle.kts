@@ -16,7 +16,9 @@ plugins {
 }
 
 val generatedGrammarRoot = layout.buildDirectory.dir("generated-src/grammar")
-val candidateDirectory = layout.buildDirectory.dir("release-candidate")
+val candidateDirectory = layout.buildDirectory.dir(
+    providers.gradleProperty("candidateDir").orElse("release-candidate")
+)
 val candidateArchive = candidateDirectory.map { it.file("candidate.zip") }
 val candidateManifest = candidateDirectory.map { it.file("manifest.json") }
 val smokeProbeArchive = providers.gradleProperty("smokeProbeArchive")
